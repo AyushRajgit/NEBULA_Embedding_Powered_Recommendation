@@ -1,7 +1,6 @@
 package com.backend.Recommendation_System.controller;
 
 import com.backend.Recommendation_System.dto.CosineMovieData;
-import com.backend.Recommendation_System.dto.EmbeddingMovieData;
 import com.backend.Recommendation_System.service.CurrentMovieSimilarityService;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.HttpStatus;

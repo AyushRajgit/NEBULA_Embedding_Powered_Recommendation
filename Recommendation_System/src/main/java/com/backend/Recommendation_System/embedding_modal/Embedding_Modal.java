@@ -1,10 +1,9 @@
 package com.backend.Recommendation_System.embedding_modal;
 
-import com.backend.Recommendation_System.dto.EmbeddingMovieData;
+import com.backend.Recommendation_System.entity.EmbeddedMovieData;
 import com.backend.Recommendation_System.entity.Movie;
+import com.backend.Recommendation_System.repository.EmbeddingVectorDBRepository;
 import com.backend.Recommendation_System.repository.FetchMovieRepository;
-import com.backend.Recommendation_System.repository.TMDBMovieRepository;
-import jakarta.annotation.PostConstruct;
 import lombok.Getter;
 import lombok.Setter;
 import org.springframework.ai.document.Document;
@@ -21,14 +20,14 @@ import java.util.List;
 public class Embedding_Modal {
 
     private final EmbeddingModel embeddingModal;
-    private List<EmbeddingMovieData> movieVectors;
     private final FetchMovieRepository movieRepo;
+    private final EmbeddingVectorDBRepository vectorDBRepo;
 
     @Autowired
-    public Embedding_Modal(EmbeddingModel embeddingModal, FetchMovieRepository movieRepo) {
+    public Embedding_Modal(EmbeddingModel embeddingModal, FetchMovieRepository movieRepo, EmbeddingVectorDBRepository vectorDBRepo) {
         this.embeddingModal = embeddingModal;
-        this.movieVectors = new ArrayList<>();
         this.movieRepo = movieRepo;
+        this.vectorDBRepo = vectorDBRepo;
     }
 
     public float[] getEmbeddingVector(String title, String description, Double popularity) {
@@ -48,12 +47,14 @@ public class Embedding_Modal {
         return embeddingVector;
     }
 
-    public void constructMoviesEmbeddingVectors() {
+    // For Admin use only.
+    public List<EmbeddedMovieData> constructMoviesEmbeddingVectors() {
         List<Movie> movies = movieRepo.findAllMovies();
 
+        List<EmbeddedMovieData> movieVectors = new ArrayList<>();
         for (Movie movie : movies) {
             float[] vector = getEmbeddingVector(movie.getMovie_name(), movie.getMovie_description(), movie.getPopularity());
-            movieVectors.add(new EmbeddingMovieData(
+            movieVectors.add(new EmbeddedMovieData(
                     movie.getMovie_id(),
                     movie.getMovie_name(),
                     movie.getMovie_description(),
@@ -62,7 +63,7 @@ public class Embedding_Modal {
             ));
         }
 
-        System.out.println("Movie embedding completed!!");
+        return movieVectors;
     }
 
 }
