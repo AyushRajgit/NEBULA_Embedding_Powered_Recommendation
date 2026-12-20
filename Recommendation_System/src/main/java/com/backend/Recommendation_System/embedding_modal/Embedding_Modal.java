@@ -1,65 +1,114 @@
 package com.backend.Recommendation_System.embedding_modal;
 
-import com.backend.Recommendation_System.entity.EmbeddedMovieData;
+import com.backend.Recommendation_System.dto.JinaEmbeddingRequest;
+import com.backend.Recommendation_System.dto.JinaEmbeddingResponse;
+import com.backend.Recommendation_System.dto.MovieVectorDTO;
 import com.backend.Recommendation_System.entity.Movie;
-import com.backend.Recommendation_System.repository.EmbeddingVectorDBRepository;
 import com.backend.Recommendation_System.repository.FetchMovieRepository;
 import lombok.Getter;
 import lombok.Setter;
 import org.springframework.ai.document.Document;
-import org.springframework.ai.embedding.EmbeddingModel;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.beans.factory.annotation.Qualifier;
+import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Component;
+import org.springframework.web.client.RestClient;
 
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Map;
 
 @Component
 @Getter
 @Setter
 public class Embedding_Modal {
 
-    private final EmbeddingModel embeddingModal;
+    @Value("${jina.api.model}")
+    private String model;
+
+    @Value("${jina.api.dimensions}")
+    private Integer dimensions;
+
+    private final RestClient jinaRestClient;
     private final FetchMovieRepository movieRepo;
-    private final EmbeddingVectorDBRepository vectorDBRepo;
 
     @Autowired
-    public Embedding_Modal(EmbeddingModel embeddingModal, FetchMovieRepository movieRepo, EmbeddingVectorDBRepository vectorDBRepo) {
-        this.embeddingModal = embeddingModal;
+    public Embedding_Modal(@Qualifier("jinaRestClient") RestClient jinaRestClient, FetchMovieRepository movieRepo) {
+        this.jinaRestClient = jinaRestClient;
         this.movieRepo = movieRepo;
-        this.vectorDBRepo = vectorDBRepo;
+    }
+
+    public float[] generateEmbedding(
+            Document listText,
+            String task) {
+
+        JinaEmbeddingRequest request =
+                JinaEmbeddingRequest.builder()
+                        .model(model)
+                        .task(task)
+                        .dimensions(dimensions)
+                        .normalized(true)
+                        .input(List.of(listText.getText()))
+                        .build();
+
+        JinaEmbeddingResponse response =
+                jinaRestClient.post()
+                        .uri("/v1/embeddings")
+                        .body(request)
+                        .retrieve()
+                        .body(JinaEmbeddingResponse.class);
+
+        if (response == null ||
+                response.getData() == null ||
+                response.getData().isEmpty()) {
+            throw new IllegalStateException(
+                    "Jina returned no embeddings"
+            );
+        }
+
+        return mapToFloat(response.getData()
+                .get(0)
+                .getEmbedding());
+    }
+
+    public float[] mapToFloat(List<Double> vector) {
+        float[] result = new float[vector.size()];
+        for (int i = 0; i < vector.size(); i++) {
+            result[i] = vector.get(i).floatValue();
+        }
+        return result;
     }
 
     public float[] getEmbeddingVector(String title, String description, Double popularity) {
-        float[] embeddingVector = embeddingModal
-                .embed(new Document("Title : " + title +
+        float[] embeddingVector = generateEmbedding(
+                new Document("Title : " + title +
                                    " Description : " + description +
-                                   " Popularity : " + popularity)
+                                   " Popularity : " + popularity),
+                "retrieval.passage"
                 );
 
         return embeddingVector;
     }
 
     public float[] getEmbeddingVector(String naturalLanguage) {
-        float[] embeddingVector = embeddingModal
-                .embed(naturalLanguage);
+        float[] embeddingVector = generateEmbedding(new Document(naturalLanguage), "retrieval.query");
 
         return embeddingVector;
     }
 
     // For Admin use only.
-    public List<EmbeddedMovieData> constructMoviesEmbeddingVectors() {
+    public List<MovieVectorDTO> constructMoviesEmbeddingVectors() {
         List<Movie> movies = movieRepo.findAllMovies();
 
-        List<EmbeddedMovieData> movieVectors = new ArrayList<>();
+        List<MovieVectorDTO> movieVectors = new ArrayList<>();
         for (Movie movie : movies) {
             float[] vector = getEmbeddingVector(movie.getMovie_name(), movie.getMovie_description(), movie.getPopularity());
-            movieVectors.add(new EmbeddedMovieData(
+            movieVectors.add(new MovieVectorDTO(
                     movie.getMovie_id(),
-                    movie.getMovie_name(),
-                    movie.getMovie_description(),
-                    movie.getPoster_path(),
-                    vector
+                    vector,
+                    Map.of("movieName" , movie.getMovie_name(),
+                           "description" , movie.getMovie_description(),
+                            "imageUrl" , movie.getPoster_path())
             ));
         }
 

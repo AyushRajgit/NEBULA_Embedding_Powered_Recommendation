@@ -8,6 +8,7 @@ import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 
+import java.io.IOException;
 import java.util.List;
 
 @CrossOrigin(origins = "http://localhost:5174/")
@@ -23,7 +24,7 @@ public class NaturalLanguageSearchController {
     }
 
     @PostMapping("/similarMovie")
-    public ResponseEntity<List<CosineMovieData>> getSimilarMovie(@RequestBody NaturalLanguageRequest naturalLanguageRequest) {
+    public ResponseEntity<List<CosineMovieData>> getSimilarMovie(@RequestBody NaturalLanguageRequest naturalLanguageRequest) throws IOException {
         List<CosineMovieData> similarMovies = naturalLanguageSearchService.getSimilarMovies(naturalLanguageRequest);
         return ResponseEntity.status(HttpStatus.OK).body(similarMovies);
     }

@@ -7,6 +7,7 @@ import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 
+import java.io.IOException;
 import java.util.List;
 
 @CrossOrigin(origins = "http://localhost:5174/")
@@ -22,7 +23,7 @@ public class CurrentMovieSimilarityController {
     }
 
     @PostMapping("/similarity")
-    public ResponseEntity<List<CosineMovieData>> getSimilarMovies(@RequestBody CosineMovieData currentMovieData) {
+    public ResponseEntity<List<CosineMovieData>> getSimilarMovies(@RequestBody CosineMovieData currentMovieData) throws IOException {
         List<CosineMovieData> similarMovie = currentMovieSimilarityService.getSimilarMovies(currentMovieData);
         return ResponseEntity.status(HttpStatus.OK).body(similarMovie);
     }

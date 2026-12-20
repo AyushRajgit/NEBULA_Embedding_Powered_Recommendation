@@ -4,10 +4,13 @@ import com.backend.Recommendation_System.dto.CosineMovieData;
 import com.backend.Recommendation_System.dto.NaturalLanguageRequest;
 import com.backend.Recommendation_System.embedding_modal.Embedding_Modal;
 import com.backend.Recommendation_System.entity.EmbeddedMovieData;
-import com.backend.Recommendation_System.repository.EmbeddingVectorDBRepository;
+import com.backend.Recommendation_System.entity.EmbeddedMovieResult;
+import com.fasterxml.jackson.databind.JsonNode;
+import com.fasterxml.jackson.databind.ObjectMapper;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 
+import java.io.IOException;
 import java.util.ArrayList;
 import java.util.List;
 
@@ -15,17 +18,20 @@ import java.util.List;
 public class NaturalLanguageSearchService extends CommonSimilarityService{
 
     private final Embedding_Modal embedding_modal;
-    private UpstashVectorService vectorDB;
+    private final UpstashVectorService vectorDB;
+    private final ObjectMapper objectMapper;
 
     @Autowired
-    public NaturalLanguageSearchService(Embedding_Modal embedding_modal, UpstashVectorService vectorDB) {
+    public NaturalLanguageSearchService(Embedding_Modal embedding_modal, UpstashVectorService vectorDB, ObjectMapper objectMapper) {
         this.embedding_modal = embedding_modal;
         this.vectorDB = vectorDB;
+        this.objectMapper = objectMapper;
     }
 
-    public List<CosineMovieData> getSimilarMovies(NaturalLanguageRequest naturalLanguageRequest) {
+    public List<CosineMovieData> getSimilarMovies(NaturalLanguageRequest naturalLanguageRequest) throws IOException {
         float[] userVector = embedding_modal.getEmbeddingVector(naturalLanguageRequest.getNaturalLanguage());
-        List<EmbeddedMovieData> movieVector = vectorDB.searchSimilar(userVector, this.K_RECOMMENDATION);
+        JsonNode json = vectorDB.searchSimilar(userVector, this.K_RECOMMENDATION);
+        EmbeddedMovieResult result = objectMapper.readValue(json.traverse(), EmbeddedMovieResult.class);
 
 /*  Use when we implement it manually :
         List<CosineMovieData> movieDataList = new ArrayList<>();
@@ -46,6 +52,17 @@ public class NaturalLanguageSearchService extends CommonSimilarityService{
  */
 
         // Now, we use vectorDB it gives us TopK similar movies w.r.t userVector
+        List<CosineMovieData> movieDataList = new ArrayList<>();
+        for (EmbeddedMovieData embeddedMovieData : result.getResult()) {
+            movieDataList.add(new CosineMovieData(
+                    embeddedMovieData.getId(),
+                    (String) embeddedMovieData.getMetadata().get("movieName"),
+                    (String) embeddedMovieData.getMetadata().get("description"),
+                    embeddedMovieData.getScore(),
+                    (String) embeddedMovieData.getMetadata().get("imageUrl")
+            ));
+        }
 
+        return movieDataList;
     }
 }

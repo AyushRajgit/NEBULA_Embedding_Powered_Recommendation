@@ -1,6 +1,8 @@
 package com.backend.Recommendation_System.service;
 
 import com.fasterxml.jackson.databind.JsonNode;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.beans.factory.annotation.Qualifier;
 import org.springframework.stereotype.Service;
 import org.springframework.web.client.RestClient;
 
@@ -11,11 +13,12 @@ public class UpstashVectorService {
 
     private final RestClient upStashVectorRestClient;
 
-    public UpstashVectorService(RestClient upStashVectorRestClient) {
+    @Autowired
+    public UpstashVectorService(@Qualifier("upstashVectorRestClient") RestClient upStashVectorRestClient) {
         this.upStashVectorRestClient = upStashVectorRestClient;
     }
 
-    public void upsertVector(String id, float[] vector, Map<String,Object> metadata) {
+    public void upsertVector(Long id, float[] vector, Map<String,Object> metadata) {
         if (!validVector(vector)) {
             throw new IllegalArgumentException("Expected 768 dimensions, received " + vector.length);
         }
@@ -36,7 +39,7 @@ public class UpstashVectorService {
 
     public JsonNode searchSimilar(float[] queryVector, int topK) {
 
-        if (validVector(queryVector)) {
+        if (!validVector(queryVector)) {
             throw new IllegalArgumentException(
                     "Expected 768 dimensions, received: " + queryVector.length
             );
