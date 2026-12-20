@@ -21,6 +21,10 @@ export default defineConfig(({ mode }) => {
           target: env.VITE_BACKEND_PROXY_TARGET || 'http://localhost:8080',
           changeOrigin: true,
           secure: false,
+          // Browser requests are same-origin to Vite; don't forward that Origin header upstream.
+          configure: (proxy) => {
+            proxy.on('proxyReq', (proxyReq) => proxyReq.removeHeader('origin'));
+          },
         },
       },
     },

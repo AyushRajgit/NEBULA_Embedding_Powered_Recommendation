@@ -37,7 +37,7 @@ public class UpstashVectorService {
                 .body(String.class);
     }
 
-    public JsonNode searchSimilar(float[] queryVector, int topK) {
+    public String searchSimilar(float[] queryVector, int topK) {
 
         if (!validVector(queryVector)) {
             throw new IllegalArgumentException(
@@ -56,7 +56,7 @@ public class UpstashVectorService {
                 .uri("/query")
                 .body(request)
                 .retrieve()
-                .body(JsonNode.class);
+                .body(String.class);
     }
 
     public Boolean validVector(float[] vector) {

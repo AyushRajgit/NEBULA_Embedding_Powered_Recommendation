@@ -30,7 +30,7 @@ public class NaturalLanguageSearchService extends CommonSimilarityService{
 
     public List<CosineMovieData> getSimilarMovies(NaturalLanguageRequest naturalLanguageRequest) throws IOException {
         float[] userVector = embedding_modal.getEmbeddingVector(naturalLanguageRequest.getNaturalLanguage());
-        JsonNode json = vectorDB.searchSimilar(userVector, this.K_RECOMMENDATION);
+        JsonNode json = objectMapper.readValue(vectorDB.searchSimilar(userVector, this.K_RECOMMENDATION), JsonNode.class);
         EmbeddedMovieResult result = objectMapper.readValue(json.traverse(), EmbeddedMovieResult.class);
 
 /*  Use when we implement it manually :

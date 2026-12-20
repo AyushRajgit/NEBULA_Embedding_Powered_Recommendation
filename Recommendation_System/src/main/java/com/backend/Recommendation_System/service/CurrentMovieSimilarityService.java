@@ -36,7 +36,7 @@ public class CurrentMovieSimilarityService extends CommonSimilarityService{
                 .orElseThrow(() -> new RuntimeException("Movie not found"));
         float[] currentMovieVector = embedding_modal.getEmbeddingVector(currentMovie.getMovie_name(), currentMovie.getMovie_description(), currentMovie.getPopularity());
 
-        JsonNode json = vectorDB.searchSimilar(currentMovieVector, K_RECOMMENDATION);
+        JsonNode json = objectMapper.readValue(vectorDB.searchSimilar(currentMovieVector, K_RECOMMENDATION), JsonNode.class);
         EmbeddedMovieResult movieVector = objectMapper.readValue(json.traverse(), EmbeddedMovieResult.class);
 
         List<CosineMovieData> movieDataList = new ArrayList<>();
