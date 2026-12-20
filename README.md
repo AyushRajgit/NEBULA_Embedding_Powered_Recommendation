@@ -11,6 +11,24 @@ NEBULA is a movie discovery app that searches by meaning. Describe the kind of s
 - Mood discovery, watchlist, and search history
 - Interactive Vector Universe illustration; its plotted coordinates are demo data, not the backend’s raw embeddings
 
+## App screenshots
+
+### Home
+
+![NEBULA home page with semantic search and movie recommendations](docs/screenshots/home.png)
+
+### Semantic search
+
+![NEBULA natural-language search workflow and live movie recommendations](docs/screenshots/semantic-search.png)
+
+### Vector Universe
+
+![NEBULA interactive Vector Universe view](docs/screenshots/vector-universe.png)
+
+### Mood discovery
+
+![NEBULA mood discovery page](docs/screenshots/mood-discovery.png)
+
 ## Architecture
 
 ```text
