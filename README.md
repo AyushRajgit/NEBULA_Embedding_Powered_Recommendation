@@ -126,14 +126,49 @@ Natural-language and current-movie similarity routes are **POST** routes. The ca
 ## Project layout
 
 ```text
-frontend/                         React and Vite application
-  src/components/                 Layout, search, movie, graph, and vector UI
-  src/context/                    Catalog, preferences, and search history
-  src/pages/                      Home, search, explore, settings, and other views
-  src/services/                   API client and backend request mapping
-Recommendation_System/            Spring Boot Maven module
-  src/main/java/.../controller/   REST routes
-  src/main/java/.../service/      Search, embeddings, catalog, and vector DB logic
-  src/main/java/.../dto/          Request and response types
-  src/main/resources/             Spring configuration
+.
+├── README.md
+├── docs/
+│   └── screenshots/              README preview images
+├── frontend/                     React and Vite application
+│   ├── .env.example
+│   ├── package.json
+│   ├── vite.config.js
+│   └── src/
+│       ├── App.jsx
+│       ├── main.jsx
+│       ├── components/
+│       │   ├── common/
+│       │   ├── graph/
+│       │   ├── layout/
+│       │   ├── movies/
+│       │   ├── search/
+│       │   └── vector/
+│       ├── context/
+│       ├── data/
+│       ├── hooks/
+│       ├── pages/
+│       └── services/
+└── Recommendation_System/        Spring Boot Maven module
+    ├── .mvn/
+    ├── mvnw
+    ├── mvnw.cmd
+    ├── pom.xml
+    └── src/
+        ├── main/
+        │   ├── java/com/backend/Recommendation_System/
+        │   │   ├── config/
+        │   │   ├── controller/
+        │   │   ├── dto/
+        │   │   ├── dto_mapper/
+        │   │   ├── embedding_modal/
+        │   │   ├── entity/
+        │   │   ├── enums/
+        │   │   ├── exceptions/
+        │   │   ├── repository/
+        │   │   └── service/
+        │   └── resources/
+        │       └── application.properties
+        └── test/java/com/backend/Recommendation_System/
+            └── RecommendationSystemApplicationTests.java
 ```
