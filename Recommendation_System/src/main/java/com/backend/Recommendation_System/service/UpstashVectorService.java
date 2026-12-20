@@ -34,7 +34,7 @@ public class UpstashVectorService {
                 .uri("/upsert")
                 .body(request)
                 .retrieve()
-                .body(JsonNode.class);
+                .body(String.class);
     }
 
     public JsonNode searchSimilar(float[] queryVector, int topK) {
