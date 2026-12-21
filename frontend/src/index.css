@@ -18,13 +18,19 @@
   --muted: #9293a9;
   --dim: #666a84;
   --line: rgba(160, 166, 222, .13);
+  --type-micro: 0.6875rem;
+  --type-caption: 0.75rem;
+  --type-control: 0.875rem;
+  --type-body: 0.9375rem;
+  --type-card-title: 1rem;
+  --type-section-title: clamp(1.25rem, 1.6vw, 1.5rem);
   --display: 'Space Grotesk', sans-serif;
   --sidebar-width: 198px;
 }
 
 * { box-sizing: border-box; }
 html { min-width: 320px; scroll-behavior: smooth; background: var(--space); }
-body { @apply antialiased; margin: 0; min-width: 320px; min-height: 100vh; overflow-x: hidden; color: #f5f4fb; background: var(--space); }
+body { @apply antialiased; margin: 0; min-width: 320px; min-height: 100vh; overflow-x: hidden; color: #f5f4fb; background: var(--space); font-size: var(--type-body); line-height: 1.55; }
 body::before { position: fixed; z-index: -1; inset: 0; content: ''; pointer-events: none; background: radial-gradient(ellipse at 75% -12%, rgba(62,71,180,.18), transparent 37%), radial-gradient(ellipse at 9% 82%, rgba(74,30,143,.12), transparent 32%); }
 button, input, select { font: inherit; }
 button, a { -webkit-tap-highlight-color: transparent; }
@@ -375,7 +381,7 @@ html[data-motion='off'] *, html[data-motion='off'] *::before, html[data-motion='
 .projection-disclaimer > div { display: flex; flex-direction: column; gap: 3px; }
 .projection-disclaimer strong { font-size: 9px; }
 .projection-disclaimer span { color: #9d8b70; font-size: 8px; line-height: 1.45; }
-.projection-demo-mark { margin-left: auto; padding: 4px 7px; border: 1px solid rgba(223,173,103,.35); border-radius: 12px; color: #e2bd80 !important; font-family: var(--display); font-size: 7px !important; letter-spacing: .1em; }
+.projection-demo-mark { margin-left: auto; padding: 4px 7px; border: 1px solid rgba(223,173,103,.35); border-radius: 12px; color: #e2bd80 !important; font-family: var(--display); font-size: 7px; letter-spacing: .1em; }
 .query-neighbor-banner { display: flex; align-items: center; gap: 10px; margin: 11px 0; padding: 10px; border: 1px solid rgba(143,93,239,.24); border-radius: 9px; background: rgba(71,43,126,.13); }
 .query-neighbor-icon { display: grid; width: 31px; height: 31px; flex: 0 0 auto; place-items: center; border: 1px solid rgba(161,116,255,.32); border-radius: 8px; color: #d6a5ff; }
 .query-neighbor-banner > div { display: flex; min-width: 0; flex-direction: column; gap: 3px; }
@@ -634,12 +640,166 @@ html[data-motion='off'] *, html[data-motion='off'] *::before, html[data-motion='
 .settings-page-input input:focus-visible { border-color: rgba(156,126,255,.66); outline: 2px solid rgba(156,126,255,.28); outline-offset: 1px; }
 @media (max-width: 680px) { .settings-admin-row { align-items: flex-start; flex-direction: column; gap: 8px; padding-block: 11px; }.settings-admin-actions { flex-wrap: wrap; } }
 
-/* Keep interface copy readable across desktop and mobile layouts. */
-.app-shell :is(p, span, small, button, a, label, input, select, li, kbd),
-.auth-layout :is(p, span, small, button, a, label, input, select, li, kbd) {
-  font-size: max(12px, .9em) !important;
+/* Shared type scale: body copy and controls stay readable without flattening hierarchy. */
+.app-shell :is(p, li) {
+  font-size: var(--type-body);
+  line-height: 1.6;
 }
-.app-shell :is(h1, h2, h3) :is(span, em, strong),
+
+.app-shell :is(button, a, label, input, select) {
+  font-size: var(--type-control);
+}
+
+.app-shell :is(span, small, kbd) {
+  font-size: var(--type-caption);
+}
+
+.app-shell :is(a, button, label) > span {
+  font-size: inherit;
+}
+
+.app-shell :is(h1, h2, h3) :is(span, em, strong) {
+  font-size: inherit;
+}
+
+.app-shell .sidebar-section-label,
+.app-shell .sidebar-bottom,
+.app-shell .profile-caption,
+.app-shell .hero-eyebrow,
+.app-shell .page-heading .eyebrow {
+  font-size: var(--type-micro);
+}
+
+.app-shell :is(.section-title-line h2, .movie-rail-heading h2, .mood-heading h2,
+  .workflow-panel-heading h2, .semantic-result-heading h2) {
+  font-size: var(--type-section-title);
+  line-height: 1.25;
+}
+
+.app-shell :is(.how-card-title, .sidebar-intelligence-card strong, .topbar-popover strong,
+  .hero-sphere-core strong, .mood-discovery-card strong, .history-query strong,
+  .query-neighbor-banner strong, .projection-tooltip strong, .settings-row strong,
+  .relationship-heading h3) {
+  font-size: var(--type-card-title);
+  line-height: 1.35;
+}
+
+.app-shell .movie-art-caption strong,
+.app-shell .projection-jump-card strong {
+  font-size: var(--type-card-title);
+}
+
+.app-shell .movie-art-caption > div > span,
+.app-shell .workflow-stage strong,
+.app-shell .detail-live-score strong {
+  font-size: var(--type-caption);
+}
+
+.app-shell :is(.semantic-score-pill, .sample-score-pill, .demo-data-badge,
+  .archive-count span, .projection-stat-card small, .workflow-stage small,
+  .mood-tile-title) {
+  font-size: var(--type-micro);
+}
+
+.app-shell .movie-hover-overview p {
+  max-height: 56px;
+  font-size: var(--type-caption);
+  line-height: 1.45;
+}
+
+.app-shell :is(.sidebar-intelligence-card p, .relationship-footnote, .settings-footnote) {
+  font-size: var(--type-caption);
+  line-height: 1.5;
+}
+
+.app-shell .semantic-score-pill strong,
+.app-shell .projection-disclaimer strong {
+  font-size: var(--type-caption);
+}
+
+.app-shell :is(.hero-footnote, .hero-orbit-tag, .workflow-live-status,
+  .backend-fallback-note, .semantic-score-note, .relationship-legend,
+  .projection-toolbar, .projection-toolbar-muted, .projection-hint,
+  .catalog-source-note, .archive-results-count, .mood-query-note,
+  .detail-live-score, .similarity-loading, .vector-index-feedback,
+  .demo-disclaimer, .settings-page-input) {
+  font-size: var(--type-caption);
+  line-height: 1.5;
+}
+
+.app-shell :is(.detail-metadata, .projection-toolbar label) {
+  font-size: var(--type-control);
+}
+
+.app-shell .settings-group-heading h2 {
+  font-size: var(--type-card-title);
+}
+
+.app-shell .relationship-heading h3 {
+  font-size: var(--type-card-title);
+}
+
+.auth-layout :is(p, li) {
+  font-size: var(--type-body);
+  line-height: 1.6;
+}
+
+.auth-layout :is(button, a, label, input, select) {
+  font-size: var(--type-control);
+}
+
+.auth-layout :is(span, small, kbd) {
+  font-size: var(--type-caption);
+}
+
+.auth-layout :is(a, button, label) > span {
+  font-size: inherit;
+}
+
 .auth-layout :is(h1, h2, h3) :is(span, em, strong) {
-  font-size: inherit !important;
+  font-size: inherit;
+}
+
+.auth-layout :is(.auth-main-top, .auth-brand-footer, .auth-main-footer,
+  .auth-divider, .auth-strength, .auth-not-configured, .auth-boot-screen,
+  .auth-vector-tag, .auth-vector-coordinate) {
+  font-size: var(--type-caption);
+}
+
+.auth-layout .auth-security-note strong {
+  font-size: var(--type-control);
+}
+
+.auth-layout :is(.auth-form-options, .auth-alert) {
+  font-size: var(--type-control);
+  line-height: 1.5;
+}
+
+.auth-layout .auth-integration-note {
+  font-size: var(--type-caption);
+}
+
+.auth-layout .auth-brand-name,
+.auth-layout .auth-google-g {
+  font-size: var(--type-card-title);
+}
+
+.auth-layout .auth-google-soon {
+  font-size: var(--type-micro);
+}
+
+.auth-layout .auth-success-greeting strong {
+  font-size: inherit;
+}
+
+@media (max-width: 680px) {
+  :root {
+    --type-body: 0.875rem;
+    --type-control: 0.8125rem;
+    --type-section-title: 1.1875rem;
+  }
+
+  .app-shell .movie-art-caption strong {
+    font-size: var(--type-caption);
+  }
 }
