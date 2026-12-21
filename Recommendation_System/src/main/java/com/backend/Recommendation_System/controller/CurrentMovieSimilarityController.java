@@ -10,7 +10,6 @@ import org.springframework.web.bind.annotation.*;
 import java.io.IOException;
 import java.util.List;
 
-@CrossOrigin(origins = "http://localhost:5174/")
 @RestController
 @RequestMapping("/api/currentMovie")
 public class CurrentMovieSimilarityController {

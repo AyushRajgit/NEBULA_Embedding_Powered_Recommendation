@@ -9,6 +9,7 @@ NEBULA is a movie discovery app that searches by meaning. Describe the kind of s
 - Manual vector-index setup from the Settings page
 - Similar-movie suggestions on movie details
 - Mood discovery, watchlist, and search history
+- JWT-protected NEBULA accounts with email/password sign-in
 - Interactive Vector Universe illustration; its plotted coordinates are demo data, not the backend’s raw embeddings
 
 ## App screenshots
@@ -64,7 +65,14 @@ JINA_API_KEY
 JINA_URL
 UPSTASH_VECTOR_REST_URL
 UPSTASH_VECTOR_REST_TOKEN
+JWT_SECRET
+FRONTEND_ORIGINS
+ADMIN_EMAILS
 ```
+
+`JWT_SECRET` must be a private value with at least 32 bytes. Set it through the process environment and keep it out of Git. `FRONTEND_ORIGINS` can be a comma-separated list of allowed browser origins and defaults to the local Vite ports.
+
+Set `ADMIN_EMAILS` to a comma-separated list of trusted account emails before registering or signing in those accounts. Their JWTs receive `ROLE_ADMIN`; other accounts receive `ROLE_USER`. Method-level `@PreAuthorize` checks are enabled.
 
 The Jina model and embedding dimensions are configured in `Recommendation_System/src/main/resources/application.properties`. The vector service expects 768-dimensional embeddings. The backend uses port `8080` by default.
 
@@ -98,8 +106,8 @@ For a production build that calls an API directly, set `VITE_API_BASE_URL` to th
 ## First-time movie and vector setup
 
 1. Start MySQL and Spring Boot. Confirm the backend is listening on port `8080`.
-2. Make sure the movie table contains the records you want to search. To import a TMDB popular-movie page, call `GET /api/database/addMovie/{page}`; for example, `/api/database/addMovie/1`. This endpoint fetches the page and saves its movies to MySQL.
-3. Open the NEBULA **Settings** page and click **Build vector index**. The backend embeds the current database movies and upserts their vectors and metadata to Upstash. This can take about five minutes. Run it again after adding or changing movies.
+2. Set `ADMIN_EMAILS` to your trusted admin email, restart Spring Boot, then sign in with that account. In **Settings → Admin data tools**, choose a TMDB page and click **Import page**. The admin endpoint fetches and upserts those movies into MySQL.
+3. In the same admin tools section, click **Build vector index**. The backend embeds the current database movies and upserts their vectors and metadata to Upstash. This can take about five minutes. Run it again after importing or changing movies.
 4. Search from the home page or Semantic Search page. Each search embeds the query and asks Upstash for its nearest movie vectors.
 
 The vector-index build is a manual action. Semantic search does not rebuild every movie vector for each query. The frontend allows up to six minutes for these backend requests.
@@ -112,6 +120,12 @@ The vector-index build is a manual action. Semantic search does not rebuild ever
 | `POST /api/naturalLanguage/similarMovie` | `{ "naturalLanguage": "..." }` | Array of `{ movieId, movieName, description, cosineSimilarity, imageUrl }` |
 | `POST /api/currentMovie/similarity` | `{ movieId, movieName, description, cosineSimilarity, imageUrl }` | Same recommendation array |
 | `POST /api/movies/embedding/createVector` | No body | `{ status, message }` |
+| `POST /api/auth/register` | `{ "fullName": "...", "email": "...", "password": "..." }` | Account summary and JWT access token |
+| `POST /api/auth/login` | `{ "email": "...", "password": "...", "rememberMe": false }` | Account summary and JWT access token |
+| `GET /api/auth/me` | Bearer access token | Signed-in account summary |
+| `GET /api/database/addMovie/{page}` | Admin bearer access token | TMDB movies fetched and saved to MySQL |
+
+Registration stores a BCrypt password hash. The short session token lasts 12 hours; choosing “Remember me” issues a 7-day token. All non-auth API routes require `Authorization: Bearer <accessToken>`. Password recovery, email verification, and Google OAuth require provider/backend configuration and are shown as unavailable until that is added.
 
 Natural-language and current-movie similarity routes are **POST** routes. The catalog route is **GET**. The similarity value is a cosine similarity score, not a probability. Poster URLs may be full URLs or TMDB-relative paths.
 

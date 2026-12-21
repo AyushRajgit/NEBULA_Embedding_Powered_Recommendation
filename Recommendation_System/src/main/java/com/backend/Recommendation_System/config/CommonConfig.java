@@ -10,7 +10,7 @@ import org.springframework.context.annotation.Bean;
 import org.springframework.http.MediaType;
 
 @Configuration
-public class CommonConfigFile {
+public class CommonConfig {
 
     @Bean
     public RestClient upstashVectorRestClient(

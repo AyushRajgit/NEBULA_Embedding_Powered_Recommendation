@@ -11,9 +11,11 @@ import org.springframework.stereotype.Service;
 import org.springframework.web.client.RestClient;
 
 import java.time.LocalDate;
+import java.time.format.DateTimeParseException;
 import java.util.ArrayList;
 import java.util.Collections;
 import java.util.List;
+import org.springframework.transaction.annotation.Transactional;
 
 @Service
 public class TMDBMovieService {
@@ -34,7 +36,9 @@ public class TMDBMovieService {
         this.tmdbMovieRepository = tmdbMovieRepository;
     }
 
+    @Transactional
     public List<MovieInfo> fetchMovieFromTMDB(int page) {
+        if (page < 1) throw new IllegalArgumentException("TMDB page must be at least 1.");
         List<MovieInfo> movieInfo = fetchPopularMovies(page);
 
         saveMovieToDB(movieInfo);
@@ -52,29 +56,32 @@ public class TMDBMovieService {
                 : Collections.emptyList();
     }
 
+    @Transactional
     public void saveMovieToDB(List<MovieInfo> movieInfo) {
         List<Movie> movieList = new ArrayList<>();
-        int batchSize = 20;
 
         for (MovieInfo movies : movieInfo) {
-            Movie movie = new Movie(
-                    movies.getId(),
-                    movies.getTitle(),
-                    movies.getOverview(),
-                    LocalDate.parse(movies.getRelease_date()),
-                    movies.getPopularity(),
-                    movies.getVote_average(),
-                    movies.getPoster_path()
-            );
-
+            if (movies.getId() == null) continue;
+            Movie movie = tmdbMovieRepository.findMovieByMovieId(movies.getId()).orElseGet(Movie::new);
+            movie.setMovie_id(movies.getId());
+            movie.setMovie_name(movies.getTitle());
+            movie.setMovie_description(movies.getOverview());
+            movie.setRelease_date(parseReleaseDate(movies.getRelease_date()));
+            movie.setPopularity(movies.getPopularity());
+            movie.setVoteAverage(movies.getVote_average());
+            movie.setPoster_path(movies.getPoster_path());
             movieList.add(movie);
-            batchSize--;
+        }
 
-            if (batchSize == 0) {
-                tmdbMovieRepository.saveAll(movieList);
-                movieList.clear();
-                batchSize = 20;
-            }
+        if (!movieList.isEmpty()) tmdbMovieRepository.saveAll(movieList);
+    }
+
+    private LocalDate parseReleaseDate(String value) {
+        if (value == null || value.isBlank()) return null;
+        try {
+            return LocalDate.parse(value);
+        } catch (DateTimeParseException ignored) {
+            return null;
         }
     }
 }
