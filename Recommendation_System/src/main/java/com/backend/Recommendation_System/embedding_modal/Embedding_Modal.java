@@ -97,7 +97,7 @@ public class Embedding_Modal {
     }
 
     // For Admin use only.
-    public List<MovieVectorDTO> constructMoviesEmbeddingVectors() throws InterruptedException {
+    public List<MovieVectorDTO> constructMoviesEmbeddingVectors() {
         List<Movie> movies = movieRepo.findAllMovies();
 
         long startTime = System.currentTimeMillis();
@@ -110,7 +110,12 @@ public class Embedding_Modal {
 
             if (requestAllowed >= 80) {
                 if (duration < 60) {
-                    Thread.sleep((60 - duration) * 1000);
+                    try {
+                        Thread.sleep((60 - duration) * 1000);
+                    } catch (InterruptedException interrupted) {
+                        Thread.currentThread().interrupt();
+                        throw new IllegalStateException("Movie vector generation was interrupted.", interrupted);
+                    }
                 }
 
                 startTime = System.currentTimeMillis();

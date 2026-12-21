@@ -19,7 +19,7 @@ public class MovieDatabase_To_VectorDB_Embedding {
         this.embedding_modal = embedding_modal;
     }
 
-    public EmbeddingSuccessDTO fetchRawDataFromMovieDB_And_performEmbedding() throws InterruptedException {
+    public EmbeddingSuccessDTO fetchRawDataFromMovieDB_And_performEmbedding() {
         List<MovieVectorDTO> vectors = embedding_modal.constructMoviesEmbeddingVectors();
 
         try {
