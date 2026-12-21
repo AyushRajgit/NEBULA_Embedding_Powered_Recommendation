@@ -1,0 +1,7 @@
+.git
+.idea
+docs
+frontend
+**/target
+**/.env*
+**/*.log

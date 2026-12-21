@@ -103,6 +103,10 @@ VITE_BACKEND_PROXY_TARGET=http://localhost:8080
 
 For a production build that calls an API directly, set `VITE_API_BASE_URL` to the API origin or a same-origin reverse proxy. Leave it unset during local development to use Vite’s `/api` proxy.
 
+## Deploy the backend to Render with Docker
+
+Create a Render **Web Service** from the repository, choose **Docker**, and use the repository root as the build context. The root `Dockerfile` builds only `Recommendation_System`; the frontend is excluded from the Docker context. Render supplies `PORT`, which Spring Boot reads at startup (local default: `8080`). Add the backend environment variables listed above in Render, including a stable `JWT_SECRET`, `ADMIN_EMAILS`, and the exact production `FRONTEND_ORIGINS`. The configured MySQL database must be reachable from Render.
+
 ## First-time movie and vector setup
 
 1. Start MySQL and Spring Boot. Confirm the backend is listening on port `8080`.
