@@ -134,6 +134,8 @@ public class Embedding_Modal {
             requestAllowed++;
         }
 
+        System.out.println("Embedding Completed!!");
+
         return movieVectors;
     }
 
