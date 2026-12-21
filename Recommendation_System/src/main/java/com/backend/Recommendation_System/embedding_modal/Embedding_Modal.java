@@ -97,11 +97,26 @@ public class Embedding_Modal {
     }
 
     // For Admin use only.
-    public List<MovieVectorDTO> constructMoviesEmbeddingVectors() {
+    public List<MovieVectorDTO> constructMoviesEmbeddingVectors() throws InterruptedException {
         List<Movie> movies = movieRepo.findAllMovies();
+
+        long startTime = System.currentTimeMillis();
+        long requestAllowed = 0;
 
         List<MovieVectorDTO> movieVectors = new ArrayList<>();
         for (Movie movie : movies) {
+            long endTime = System.currentTimeMillis();
+            long duration = (endTime - startTime)/1000;
+
+            if (requestAllowed >= 80) {
+                if (duration < 60) {
+                    Thread.sleep((60 - duration) * 1000);
+                }
+
+                startTime = System.currentTimeMillis();
+                requestAllowed = 0;
+            }
+
             float[] vector = getEmbeddingVector(movie.getMovie_name(), movie.getMovie_description(), movie.getPopularity());
             movieVectors.add(new MovieVectorDTO(
                     movie.getMovie_id(),
@@ -110,6 +125,8 @@ public class Embedding_Modal {
                            "description" , movie.getMovie_description(),
                             "imageUrl" , movie.getPoster_path())
             ));
+
+            requestAllowed++;
         }
 
         return movieVectors;
