@@ -95,7 +95,7 @@ npm run dev -- --port 5174
 
 Open [http://localhost:5174](http://localhost:5174). Vite’s `/api` proxy targets `http://localhost:8080` by default.
 
-If Spring Boot uses another port, create `frontend/.env.local` with the matching target and restart Vite:
+If Spring Boot uses another port, create `frontend/.env` with the matching target and restart Vite:
 
 ```dotenv
 VITE_BACKEND_PROXY_TARGET=http://localhost:8080
