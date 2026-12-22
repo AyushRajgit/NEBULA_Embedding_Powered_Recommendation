@@ -15,8 +15,10 @@ import org.springframework.stereotype.Component;
 import org.springframework.web.client.RestClient;
 
 import java.util.ArrayList;
+import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.Objects;
 
 @Component
 @Getter
@@ -60,7 +62,9 @@ public class Embedding_Modal {
 
         if (response == null ||
                 response.getData() == null ||
-                response.getData().isEmpty()) {
+                response.getData().isEmpty() ||
+                response.getData().get(0) == null ||
+                response.getData().get(0).getEmbedding() == null) {
             throw new IllegalStateException(
                     "Jina returned no embeddings"
             );
@@ -105,8 +109,7 @@ public class Embedding_Modal {
 
         List<MovieVectorDTO> movieVectors = new ArrayList<>();
         for (Movie movie : movies) {
-            long endTime = System.currentTimeMillis();
-            long duration = (endTime - startTime)/1000;
+            long duration = (System.currentTimeMillis() - startTime) / 1000;
 
             if (requestAllowed >= 80) {
                 if (duration < 60) {
@@ -122,13 +125,14 @@ public class Embedding_Modal {
                 requestAllowed = 0;
             }
 
-            float[] vector = getEmbeddingVector(movie.getMovie_name(), movie.getMovie_description(), movie.getPopularity());
+            String movieText = "Title : " + Objects.toString(movie.getMovie_name(), "")
+                    + " Description : " + Objects.toString(movie.getMovie_description(), "")
+                    + " Popularity : " + Objects.toString(movie.getPopularity(), "");
+            float[] vector = generateEmbedding(new Document(movieText), "retrieval.passage");
             movieVectors.add(new MovieVectorDTO(
                     movie.getMovie_id(),
                     vector,
-                    Map.of("movieName" , movie.getMovie_name(),
-                           "description" , movie.getMovie_description(),
-                            "imageUrl" , movie.getPoster_path())
+                    createMovieMetadata(movie)
             ));
 
             requestAllowed++;
@@ -137,6 +141,14 @@ public class Embedding_Modal {
         System.out.println("Embedding Completed!!");
 
         return movieVectors;
+    }
+
+    private Map<String, Object> createMovieMetadata(Movie movie) {
+        Map<String, Object> metadata = new LinkedHashMap<>();
+        if (movie.getMovie_name() != null) metadata.put("movieName", movie.getMovie_name());
+        if (movie.getMovie_description() != null) metadata.put("description", movie.getMovie_description());
+        if (movie.getPoster_path() != null) metadata.put("imageUrl", movie.getPoster_path());
+        return metadata;
     }
 
 }
