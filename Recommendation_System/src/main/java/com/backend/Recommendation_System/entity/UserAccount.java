@@ -21,8 +21,11 @@ public class UserAccount {
     @Column(nullable = false, unique = true, length = 254)
     private String email;
 
-    @Column(nullable = false, length = 60)
+    @Column(length = 60)
     private String passwordHash;
+
+    @Column(unique = true, length = 255)
+    private String googleSubject;
 
     @Column(nullable = false, length = 20)
     private String role = "USER";
@@ -48,4 +51,6 @@ public class UserAccount {
     public String getEmail() { return email; }
     public String getPasswordHash() { return passwordHash; }
     public String getRole() { return role; }
+    public String getGoogleSubject() { return googleSubject; }
+    public void setGoogleSubject(String googleSubject) { this.googleSubject = googleSubject; }
 }

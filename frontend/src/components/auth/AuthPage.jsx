@@ -1,8 +1,9 @@
-import { useMemo, useState } from 'react';
+import { useCallback, useMemo, useState } from 'react';
 import { ArrowLeft, ArrowRight, Check, CheckCircle2, Eye, EyeOff, Fingerprint, LoaderCircle, LockKeyhole, Mail, ShieldCheck, UserRound } from 'lucide-react';
 import { Link, useNavigate } from 'react-router-dom';
 import { useAuth } from '../../context/AuthContext';
 import AuthBrand from './AuthBrand';
+import GoogleSignInButton from './GoogleSignInButton';
 
 function getErrorMessage(error) {
   return error?.response?.data?.message || error?.response?.data?.error || 'We could not reach the authentication service. Check that the backend is running and try again.';
@@ -36,7 +37,7 @@ function StrengthMeter({ password }) {
 
 export default function AuthPage({ mode = 'login' }) {
   const isRegister = mode === 'register';
-  const { login, register } = useAuth();
+  const { login, loginWithGoogle, register } = useAuth();
   const navigate = useNavigate();
   const [fullName, setFullName] = useState('');
   const [email, setEmail] = useState('');
@@ -44,7 +45,6 @@ export default function AuthPage({ mode = 'login' }) {
   const [confirmPassword, setConfirmPassword] = useState('');
   const [rememberMe, setRememberMe] = useState(false);
   const [acceptedTerms, setAcceptedTerms] = useState(false);
-  const [showGoogleNote, setShowGoogleNote] = useState(false);
   const [error, setError] = useState('');
   const [loading, setLoading] = useState(false);
 
@@ -69,6 +69,19 @@ export default function AuthPage({ mode = 'login' }) {
     }
   };
 
+  const completeGoogleSignIn = useCallback(async (credential) => {
+    setError('');
+    setLoading(true);
+    try {
+      await loginWithGoogle(credential);
+      navigate('/auth/success', { replace: true });
+    } catch (requestError) {
+      setError(getErrorMessage(requestError));
+    } finally {
+      setLoading(false);
+    }
+  }, [loginWithGoogle, navigate]);
+
   return <div className="auth-layout">
     <AuthBrand />
     <main className="auth-main-panel">
@@ -89,7 +102,7 @@ export default function AuthPage({ mode = 'login' }) {
           <button className="auth-submit" type="submit" disabled={loading} aria-busy={loading}>{loading ? <LoaderCircle className="auth-spin" size={17} /> : null}<span>{loading ? (isRegister ? 'Creating account…' : 'Signing in…') : (isRegister ? 'Create account' : 'Sign in')}</span>{!loading && <ArrowRight size={16} />}</button>
         </form>
 
-        {!isRegister && <><div className="auth-divider"><span /> OR <span /></div><button className="auth-google-button" type="button" onClick={() => setShowGoogleNote(true)}><span className="auth-google-g">G</span><span>Continue with Google</span><span className="auth-google-soon">UNAVAILABLE</span></button>{showGoogleNote && <p className="auth-integration-note" role="status">Google sign-in needs an OAuth provider configured by the backend administrator.</p>}</>}
+        {!isRegister && <><div className="auth-divider"><span /> OR <span /></div><GoogleSignInButton clientId={import.meta.env.VITE_GOOGLE_CLIENT_ID} onCredential={completeGoogleSignIn} disabled={loading} /></>}
         <p className="auth-switch">{isRegister ? 'Already have an account?' : 'New to NEBULA?'} <Link to={isRegister ? '/login' : '/register'}>{isRegister ? 'Sign in' : 'Create an account'} <ArrowRight size={13} /></Link></p>
         <div className="auth-security-note"><span><ShieldCheck size={15} /></span><p><strong>Your privacy is protected</strong><br />Passwords are securely hashed. Your password is never stored in this browser.</p></div>
       </section>

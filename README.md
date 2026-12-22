@@ -129,7 +129,7 @@ The vector-index build is a manual action. Semantic search does not rebuild ever
 | `GET /api/auth/me` | Bearer access token | Signed-in account summary |
 | `GET /api/database/addMovie/{page}` | Admin bearer access token | TMDB movies fetched and saved to MySQL |
 
-Registration stores a BCrypt password hash. The short session token lasts 12 hours; choosing “Remember me” issues a 7-day token. All non-auth API routes require `Authorization: Bearer <accessToken>`. Password recovery, email verification, and Google OAuth require provider/backend configuration and are shown as unavailable until that is added.
+Registration stores a BCrypt password hash. The short session token lasts 12 hours; choosing “Remember me” issues a 7-day token. All non-auth API routes require `Authorization: Bearer <accessToken>`. Google sign-in is enabled when the same Google Web client ID is configured as `VITE_GOOGLE_CLIENT_ID` in the frontend build environment and `GOOGLE_CLIENT_ID` in the backend environment. The frontend sends Google's ID token to the backend, which verifies it and issues a NEBULA JWT. The OAuth client secret is not used by this flow and must not be added to the frontend. Password recovery and email verification still need provider/backend configuration.
 
 Natural-language and current-movie similarity routes are **POST** routes. The catalog route is **GET**. The similarity value is a cosine similarity score, not a probability. Poster URLs may be full URLs or TMDB-relative paths.
 

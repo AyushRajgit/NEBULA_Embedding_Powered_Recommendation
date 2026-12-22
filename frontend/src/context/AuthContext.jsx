@@ -1,5 +1,5 @@
 import { createContext, useContext, useEffect, useMemo, useState } from 'react';
-import { getCurrentUser, signIn, signUp } from '../services/authService';
+import { getCurrentUser, signIn, signInWithGoogle, signUp } from '../services/authService';
 
 const AuthContext = createContext(null);
 const TOKEN_KEY = 'nebula.accessToken';
@@ -69,6 +69,11 @@ export function AuthProvider({ children }) {
     login: async (credentials) => {
       const result = await signIn(credentials);
       saveSession(result, credentials.rememberMe);
+      return result.user;
+    },
+    loginWithGoogle: async (credential) => {
+      const result = await signInWithGoogle(credential);
+      saveSession(result, false);
       return result.user;
     },
     register: async (details) => {

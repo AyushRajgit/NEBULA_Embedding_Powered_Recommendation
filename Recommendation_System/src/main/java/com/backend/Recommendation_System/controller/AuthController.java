@@ -1,6 +1,7 @@
 package com.backend.Recommendation_System.controller;
 
 import com.backend.Recommendation_System.dto.AuthResponse;
+import com.backend.Recommendation_System.dto.GoogleLoginRequest;
 import com.backend.Recommendation_System.dto.LoginRequest;
 import com.backend.Recommendation_System.dto.RegisterRequest;
 import com.backend.Recommendation_System.service.AuthService;
@@ -34,6 +35,18 @@ public class AuthController {
                 .<ResponseEntity<?>>map(ResponseEntity::ok)
                 .orElseGet(() -> ResponseEntity.status(HttpStatus.UNAUTHORIZED)
                         .body(Map.of("message", "Email or password is incorrect.")));
+    }
+
+    @PostMapping("/google")
+    public ResponseEntity<?> googleLogin(@Valid @RequestBody GoogleLoginRequest request) {
+        if (!authService.googleSignInConfigured()) {
+            return ResponseEntity.status(HttpStatus.SERVICE_UNAVAILABLE)
+                    .body(Map.of("message", "Google sign-in is not configured on this server."));
+        }
+        return authService.loginWithGoogle(request.credential())
+                .<ResponseEntity<?>>map(ResponseEntity::ok)
+                .orElseGet(() -> ResponseEntity.status(HttpStatus.UNAUTHORIZED)
+                        .body(Map.of("message", "Google sign-in could not be verified. Try again.")));
     }
 
     @GetMapping("/me")
